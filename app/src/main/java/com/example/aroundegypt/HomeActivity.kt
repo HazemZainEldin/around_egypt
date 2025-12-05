@@ -43,7 +43,8 @@ class MainActivity : ComponentActivity() {
 fun HomeScreen()
 {
     val defaultPadding = 5.dp
-    Column(modifier = Modifier.padding(top = 40.dp))
+    val vScrollState = rememberScrollState()
+    Column(modifier = Modifier.padding(top = 40.dp).verticalScroll(vScrollState))
     {
         //constant Welcome texts
         Text(text = HOME_WELCOME_TEXT, modifier = Modifier.padding(defaultPadding))
@@ -62,10 +63,9 @@ fun HomeScreen()
 
         //Most Recent Sites vertical scroll view
         Text(text = HOME_MOST_RECENT_TEXT, modifier = Modifier.padding(defaultPadding))
-        val vScrollState = rememberScrollState()
+
         Column(modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(vScrollState)
                 .padding(16.dp))
         {
             // testing scroll view
