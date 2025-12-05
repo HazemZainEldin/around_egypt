@@ -3,6 +3,7 @@ package com.example.aroundegypt.classes
 class Site (
     val id: String = "",
     val title:String = "",
+    val city:String = "",
     val cover_photo:String = "",
     val description:String = "",
     val tour_html:String = "",
