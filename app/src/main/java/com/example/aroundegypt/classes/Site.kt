@@ -1,0 +1,25 @@
+package com.example.aroundegypt.classes
+
+class Site (
+    val id: String = "",
+    val title:String = "",
+    val cover_photo:String = "",
+    val description:String = "",
+    val tour_html:String = "",
+    val famous_figure:String = "",
+    val detailed_description:String = "",
+    val address:String = "",
+    val audio_url:String = "",
+    val views_no:Int = 0,
+    val likes_no:Int = 0,
+    val recommended:Int = 0,
+    val has_video:Int = 0,
+    val starting_price:Int = 0,
+    val rating:Int = 0,
+    val reviews_no:Int = 0,
+    val has_audio:Boolean = false,
+    val tags:List<String>,
+    val opening_hours:List<String>,
+    val ticket_prices:List<String>,
+    val reviews:List<String>,
+)
