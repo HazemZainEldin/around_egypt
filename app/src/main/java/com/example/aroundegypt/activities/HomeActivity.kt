@@ -75,9 +75,7 @@ fun MostRecentSites()
     Text(text = Constants.HOME_MOST_RECENT_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING))
 
     //Most Recent Sites view
-    Column(modifier = Modifier
-        .fillMaxSize()
-        .padding(16.dp))
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp))
     {
         // testing scroll view
         repeat(50) { index ->

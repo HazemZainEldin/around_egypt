@@ -1,6 +1,6 @@
 package com.example.aroundegypt.classes
 
-class Site (
+data class Site (
     val id: String = "",
     val title:String = "",
     val city:String = "",
