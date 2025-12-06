@@ -60,23 +60,31 @@ fun RecommendedExperiences(sitesViewModel: SiteViewModel)
     //Recommended Experiences  constant text
     Text(text = Constants.HOME_RECOMMENDED_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING))
     val recommended by sitesViewModel.recommendedSites.observeAsState(emptyList())
+    val loading by sitesViewModel.recommendedLoading.observeAsState(true)
+
+    if (loading)
+    {
+        Text("Loading...", modifier = Modifier.padding(16.dp))
+        return
+    }
+
+    if (recommended.isEmpty())
+    {
+        Column(modifier = Modifier.padding(16.dp))
+        {
+            Text("No recommended experiences available right now.")
+        }
+        return
+    }
 
     LazyRow(modifier = Modifier.padding(16.dp))
     {
-        if (recommended.isEmpty())
-        {
-            item { Text("Loading...", modifier = Modifier.padding(8.dp)) }
-        }
-        else
-        {
-            items(recommended)
-            {
+        items(recommended) {
                 site -> Column(modifier = Modifier.padding(end = 16.dp))
                 {
                     AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(120.dp))
                     Text(site.title, modifier = Modifier.padding(top = 4.dp))
                 }
-            }
         }
     }
 }

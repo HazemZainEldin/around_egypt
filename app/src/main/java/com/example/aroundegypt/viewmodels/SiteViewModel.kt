@@ -9,7 +9,8 @@ import com.example.aroundegypt.operations.SiteRepository
 import kotlinx.coroutines.launch
 import android.util.Log
 
-class SiteViewModel: ViewModel() {
+class SiteViewModel: ViewModel()
+{
     private val repository = SiteRepository()
 
     private val _sites = MutableLiveData<List<Site>>()
@@ -21,7 +22,11 @@ class SiteViewModel: ViewModel() {
     private val _recommendedSites = MutableLiveData<List<Site>>()
     val recommendedSites: LiveData<List<Site>> = _recommendedSites
 
-    fun loadSites() {
+    private val _recommendedLoading = MutableLiveData<Boolean>()
+    val recommendedLoading: LiveData<Boolean> = _recommendedLoading
+
+    fun loadSites()
+    {
         _isLoading.value = true
 
         var result:List<Site> = emptyList()
@@ -40,7 +45,9 @@ class SiteViewModel: ViewModel() {
         }
     }
 
-    fun loadRecommendedSites() {
+    fun loadRecommendedSites()
+    {
+        _recommendedLoading.value = true
         viewModelScope.launch {
             try {
                 _recommendedSites.value = repository.fetchRecommendedSites()
@@ -49,6 +56,8 @@ class SiteViewModel: ViewModel() {
                 Log.e("SiteViewModel", "Failed to load Recommended sites", e)
                 Log.e("SiteViewModel", "Failed to load Recommended sites", e)
                 _recommendedSites.value = emptyList()
+            } finally {
+                _recommendedLoading.value = false
             }
         }
     }
