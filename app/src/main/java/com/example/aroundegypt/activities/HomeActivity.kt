@@ -5,8 +5,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -15,7 +18,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -25,12 +30,15 @@ import androidx.compose.ui.unit.dp
 import com.example.aroundegypt.ui.theme.AroundEgyptTheme
 import com.example.aroundegypt.utils.Constants
 import com.example.aroundegypt.utils.Dimensions
+import com.example.aroundegypt.viewmodels.SiteViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { AroundEgyptTheme { HomeScreen() } }
+        setContent { AroundEgyptTheme { SiteScreen() } }
     }
 }
 
@@ -112,6 +120,46 @@ fun HomeScreen()
         }
     }
 
+}
+
+@Composable
+fun SiteScreen(sitesViewModel: SiteViewModel = viewModel()) {
+
+    val sites by sitesViewModel.sites.observeAsState(emptyList())
+    val loading by sitesViewModel.isLoading.observeAsState(true)
+
+    LaunchedEffect(Unit) {
+        sitesViewModel.loadSites()
+    }
+
+    if (loading) {
+        Text("Loading...")
+    }else {
+        if (sites.isEmpty()) {
+            // friendly fallback when no data
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("No experiences available right now.")
+                Text("Try the Home screen for recommendations.")
+            }
+        } else {
+            LazyColumn {
+                items(sites) { site ->
+                    Row(modifier = Modifier.padding(16.dp)) {
+//                    AsyncImage(
+//                        model = site.cover_photo,
+//                        contentDescription = null,
+//                        modifier = Modifier.size(80.dp)
+//                    )
+
+                        Column(modifier = Modifier.padding(start = 16.dp)) {
+                            Text(site.title)
+//                        Text("Likes: ${site.likes}")
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Preview(showBackground = true)

@@ -7,8 +7,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.aroundegypt.classes.Site
 import com.example.aroundegypt.operations.SiteRepository
 import kotlinx.coroutines.launch
+import android.util.Log
 
-class SitesViewModel: ViewModel() {
+class SiteViewModel: ViewModel() {
     private val repository = SiteRepository()
 
     private val _sites = MutableLiveData<List<Site>>()
@@ -20,12 +21,15 @@ class SitesViewModel: ViewModel() {
     fun loadSites() {
         _isLoading.value = true
 
+        var result:List<Site> = emptyList()
         viewModelScope.launch {
             try {
-                val result = repository.fetchSites()
+                result = repository.fetchSites()
                 _sites.value = result
             } catch (e: Exception) {
                 // handle error
+                Log.e("SiteViewModel", "Failed to load sites", e)
+                Log.e("SiteViewModel", "Failed to load sites" + result, e)
                 _sites.value = emptyList()
             } finally {
                 _isLoading.value = false

@@ -7,6 +7,6 @@ class SiteRepository {
     private val api = RetrofitClient.siteService
 
     suspend fun fetchSites(): List<Site> {
-        return api.getSites()
+        return api.getSites().data
     }
 }
