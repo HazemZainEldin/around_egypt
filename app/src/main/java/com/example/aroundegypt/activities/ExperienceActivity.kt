@@ -5,19 +5,28 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButtonDefaults.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
@@ -49,6 +58,8 @@ fun ExperienceScreen(siteViewModel: SiteViewModel)
 {
     val experience by siteViewModel.experience.observeAsState()
     val loading by siteViewModel.experienceLoading.observeAsState(true)
+    val context = LocalContext.current
+    val likedIds by siteViewModel.likedIds.observeAsState(emptySet())
 
     if (loading) {
         Text("Loading experience...", Modifier.padding(16.dp))
@@ -65,7 +76,29 @@ fun ExperienceScreen(siteViewModel: SiteViewModel)
         //load data from Site details
         AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.fillMaxWidth().height(250.dp))
 
-        Text(site.title, style = MaterialTheme.typography.headlineSmall)
+        Row()
+        {
+            Text(site.title, style = MaterialTheme.typography.headlineSmall)
+            Text("  ${site.likes_no}")
+            //like button
+            IconButton(
+                onClick = {
+                    if (!likedIds.contains(site.id)) {
+                        siteViewModel.likeSite(context, site.id)
+                    }
+                },
+                enabled = !likedIds.contains(site.id)
+            ) {
+                Icon(
+                    imageVector = if (likedIds.contains(site.id))
+                        Icons.Filled.Favorite
+                    else
+                        Icons.Outlined.FavoriteBorder,
+                    contentDescription = "Like",
+                    tint = if (likedIds.contains(site.id)) Color.Red else Color.Gray
+                )
+            }
+        }
         Text("City: ${site.cityName()}", Modifier.padding(top = 8.dp))
 
         Text(text = site.description, Modifier.padding(top = 16.dp))
