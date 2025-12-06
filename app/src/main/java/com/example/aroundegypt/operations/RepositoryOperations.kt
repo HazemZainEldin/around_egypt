@@ -20,4 +20,9 @@ class SiteRepository {
     suspend fun fetchExperienceById(id: String): Site {
         return api.getExperienceById(id).data
     }
+
+    //like site action
+    suspend fun likeSite(id: String) {
+        api.likeExperience(id)
+    }
 }
