@@ -33,6 +33,12 @@ import com.example.aroundegypt.utils.Dimensions
 import com.example.aroundegypt.viewmodels.SiteViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.graphics.Color
 
 class HomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,6 +67,7 @@ fun MySearchBar()
 fun RecommendedExperiences(sitesViewModel: SiteViewModel)
 {
     val context = LocalContext.current
+    val likedIds by sitesViewModel.likedIds.observeAsState(emptySet())
 
     //Recommended Experiences  constant text
     Text(text = Constants.HOME_RECOMMENDED_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING))
@@ -94,8 +101,32 @@ fun RecommendedExperiences(sitesViewModel: SiteViewModel)
                             context.startActivity(intent)
                     })
                 {
+
                     AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(120.dp))
-                    Text(site.title, modifier = Modifier.padding(top = 4.dp))
+
+                    Row()
+                    {
+                        Text(site.title, modifier = Modifier.padding(top = 4.dp))
+                        Text("  ${site.likes_no}")
+                        //like button
+                        IconButton(
+                            onClick = {
+                                if (!likedIds.contains(site.id)) {
+                                    sitesViewModel.likeSite(context, site.id)
+                                }
+                            },
+                            enabled = !likedIds.contains(site.id)
+                        ) {
+                            Icon(
+                                imageVector = if (likedIds.contains(site.id))
+                                    Icons.Filled.Favorite
+                                else
+                                    Icons.Outlined.FavoriteBorder,
+                                contentDescription = "Like",
+                                tint = if (likedIds.contains(site.id)) Color.Red else Color.Gray
+                            )
+                        }
+                    }
                 }
         }
     }
@@ -105,6 +136,7 @@ fun RecommendedExperiences(sitesViewModel: SiteViewModel)
 fun MostRecentSites(sitesViewModel: SiteViewModel)
 {
     val context = LocalContext.current
+    val likedIds by sitesViewModel.likedIds.observeAsState(emptySet())
 
     //Most Recent Sites constant text
     Text(text = Constants.HOME_MOST_RECENT_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING))
@@ -149,6 +181,26 @@ fun MostRecentSites(sitesViewModel: SiteViewModel)
                 {
                     Text(site.title)
                     Text("Likes: ${site.likes_no}")
+                }
+
+                //Heart Button for likes
+                IconButton(
+                    onClick =
+                        {
+                        if (!likedIds.contains(site.id))
+                            sitesViewModel.likeSite(context, site.id)
+                        },
+                    enabled = !likedIds.contains(site.id)
+                    ) {
+                    Icon(
+                        imageVector =
+                            if (likedIds.contains(site.id))
+                                        Icons.Filled.Favorite
+                        else
+                            Icons.Outlined.FavoriteBorder,
+                        contentDescription = "Like",
+                        tint = if (likedIds.contains(site.id)) Color.Red else Color.Gray
+                    )
                 }
             }
         }

@@ -1,5 +1,6 @@
 package com.example.aroundegypt.viewmodels
 
+import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -8,6 +9,7 @@ import com.example.aroundegypt.classes.Site
 import com.example.aroundegypt.operations.SiteRepository
 import kotlinx.coroutines.launch
 import android.util.Log
+import com.example.aroundegypt.operations.LikesStorage
 
 class SiteViewModel: ViewModel()
 {
@@ -33,6 +35,10 @@ class SiteViewModel: ViewModel()
 
     private val _experienceLoading = MutableLiveData<Boolean>()
     val experienceLoading: LiveData<Boolean> = _experienceLoading
+
+    //for site likes
+    private val _likedIds = MutableLiveData<Set<String>>(emptySet())
+    val likedIds: LiveData<Set<String>> = _likedIds
 
     //load most recent sites
     fun loadSites()
@@ -83,6 +89,26 @@ class SiteViewModel: ViewModel()
                 _experience.value = null
             } finally {
                 _experienceLoading.value = false
+            }
+        }
+    }
+
+    //like sites action
+    fun likeSite(context: Context, id: String) {
+        // Save locally FIRST to update UI instantly
+        LikesStorage.setLiked(context, id)
+
+        // Update LiveData
+        val updated = _likedIds.value!!.toMutableSet()
+        updated.add(id)
+        _likedIds.value = updated
+
+        // Try API call (no need to handle errors since offline like is allowed)
+        viewModelScope.launch {
+            try {
+                repository.likeSite(id)
+            } catch (e: Exception) {
+                // ignore — offline mode allowed
             }
         }
     }
