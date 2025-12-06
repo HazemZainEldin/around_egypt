@@ -18,6 +18,9 @@ class SiteViewModel: ViewModel() {
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> = _isLoading
 
+    private val _recommendedSites = MutableLiveData<List<Site>>()
+    val recommendedSites: LiveData<List<Site>> = _recommendedSites
+
     fun loadSites() {
         _isLoading.value = true
 
@@ -33,6 +36,19 @@ class SiteViewModel: ViewModel() {
                 _sites.value = emptyList()
             } finally {
                 _isLoading.value = false
+            }
+        }
+    }
+
+    fun loadRecommendedSites() {
+        viewModelScope.launch {
+            try {
+                _recommendedSites.value = repository.fetchRecommendedSites()
+            } catch (e: Exception) {
+                // handle error
+                Log.e("SiteViewModel", "Failed to load Recommended sites", e)
+                Log.e("SiteViewModel", "Failed to load Recommended sites", e)
+                _recommendedSites.value = emptyList()
             }
         }
     }
