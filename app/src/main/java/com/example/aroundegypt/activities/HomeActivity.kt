@@ -1,0 +1,173 @@
+package com.example.aroundegypt.activities
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SearchBar
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.aroundegypt.ui.theme.AroundEgyptTheme
+import com.example.aroundegypt.utils.Constants
+import com.example.aroundegypt.utils.Dimensions
+import com.example.aroundegypt.viewmodels.SiteViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
+
+class HomeActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent { AroundEgyptTheme { HomeScreen() } }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MySearchBar()
+{
+    //Search Text area
+    var query by remember { mutableStateOf("") }
+    var active by remember { mutableStateOf(false) }
+
+    SearchBar(query = query, onQueryChange = { query = it }, onSearch = { /* Handle search submission */ },
+        active = active, onActiveChange = { active = it }, placeholder = { Text(Constants.HOME_SEARCH_RECOMMEND_TEXT) },)
+        {
+            Text("Search results or suggestions will appear here.")
+        }
+}
+
+@Composable
+fun RecommendedExperiences(sitesViewModel: SiteViewModel)
+{
+    //Recommended Experiences  constant text
+    Text(text = Constants.HOME_RECOMMENDED_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING))
+    val recommended by sitesViewModel.recommendedSites.observeAsState(emptyList())
+    val loading by sitesViewModel.recommendedLoading.observeAsState(true)
+
+    if (loading)
+    {
+        Text("Loading...", modifier = Modifier.padding(16.dp))
+        return
+    }
+
+    if (recommended.isEmpty())
+    {
+        Column(modifier = Modifier.padding(16.dp))
+        {
+            Text("No recommended experiences available right now.")
+        }
+        return
+    }
+
+    LazyRow(modifier = Modifier.padding(16.dp))
+    {
+        items(recommended) {
+                site -> Column(modifier = Modifier.padding(end = 16.dp))
+                {
+                    AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(120.dp))
+                    Text(site.title, modifier = Modifier.padding(top = 4.dp))
+                }
+        }
+    }
+}
+
+@Composable
+fun MostRecentSites(sitesViewModel: SiteViewModel)
+{
+    //Most Recent Sites constant text
+    Text(text = Constants.HOME_MOST_RECENT_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING))
+
+    val sitesLiveData = sitesViewModel.sites
+    val loadingLiveData = sitesViewModel.isLoading
+
+    val sites by sitesLiveData.observeAsState(emptyList())
+    val loading by loadingLiveData.observeAsState(true)
+
+    if (loading)
+    {
+        Text("Loading...", modifier = Modifier.padding(16.dp))
+        return
+    }
+
+    if (sites.isEmpty())
+    {
+        Column(modifier = Modifier.padding(16.dp))
+        {
+            Text("No experiences available right now.")
+            Text("Try again later.")
+        }
+        return
+    }
+
+    Column ()
+    {
+        sites.forEach { site ->
+            Row(modifier = Modifier.padding(16.dp))
+            {
+                AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(80.dp))
+
+                Column(modifier = Modifier.padding(start = 16.dp))
+                {
+                    Text(site.title)
+                    Text("Likes: ${site.likes_no}")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun HomeScreen(sitesViewModel: SiteViewModel = viewModel())
+{
+    LaunchedEffect(Unit)
+    {
+        sitesViewModel.loadSites()
+        sitesViewModel.loadRecommendedSites()
+    }
+
+    Column()
+    {
+        //Search Text area
+        MySearchBar()
+
+        //Home Screen Main Column
+        LazyColumn(modifier = Modifier.padding(top = 10.dp))
+        {
+            //constant Welcome texts
+            item { Text(text = Constants.HOME_WELCOME_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING)) }
+            item { Text(text = Constants.HOME_WELCOME_DETAILS_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING)) }
+
+            //Recommended Experiences horizontal scroll view
+            item { RecommendedExperiences(sitesViewModel) }
+
+            //Most Recent Sites view
+            item { MostRecentSites(sitesViewModel) }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GreetingPreview() {
+    AroundEgyptTheme {
+        HomeScreen()
+    }
+}
