@@ -7,5 +7,7 @@ object Constants
     const val HOME_RECOMMENDED_TEXT = "Recommended Experiences"
     const val HOME_MOST_RECENT_TEXT = "Most Recent"
     const val HOME_SEARCH_RECOMMEND_TEXT = "Try \"Luxor\""
+    const val EXPERIENCE_DETAILS_TEXT = "Details"
+
 }
 

@@ -5,6 +5,7 @@ import com.example.aroundegypt.utils.ApiConstants
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 data class ApiResponse(
@@ -17,17 +18,30 @@ data class Meta(
     val errors: List<String>
 )
 
-interface SiteService {
+data class ExperienceResponse(
+    val meta: Meta,
+    val data: Site
+)
+
+interface SiteService
+{
+    //most recent sites
     @GET("experiences")
     suspend fun getSites(): ApiResponse
 
+    //recommended sites
     @GET("experiences")
-    suspend fun getRecommendedSites(@Query("filter[recommended]")
-                                        recommended: Boolean = true): ApiResponse
+    suspend fun getRecommendedSites(@Query("filter[recommended]") recommended: Boolean = true): ApiResponse
+
+    //single site
+    @GET("experiences/{id}")
+    suspend fun getExperienceById(@Path("id") id: String): ExperienceResponse
+
+    
 }
 
-object RetrofitClient {
-
+object RetrofitClient
+{
     private const val BASE_URL = ApiConstants.API_DOMAIN
     val siteService: SiteService by lazy {
         Retrofit.Builder()

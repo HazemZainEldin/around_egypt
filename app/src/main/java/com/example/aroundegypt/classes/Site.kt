@@ -14,7 +14,7 @@ data class Site(
 
     // Make all inconsistent fields JsonElement to avoid crashes
     val tags: JsonElement? = null,
-    val city: JsonElement? = null,
+    val city: City? = null,
     val tour_html: String = "",
     val famous_figure: String = "",
     val period: JsonElement? = null,
@@ -35,4 +35,13 @@ data class Site(
     val reviews_no: Int = 0,
     val audio_url: String = "",
     val has_audio: Boolean = false
+)
+
+fun Site.cityName(): String = city?.name ?: ""
+
+data class City(
+    val id: Int,
+    val name: String,
+    val disable: Any?,
+    val top_pick: Int
 )

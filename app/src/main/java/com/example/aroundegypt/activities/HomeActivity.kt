@@ -1,9 +1,11 @@
 package com.example.aroundegypt.activities
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -22,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.aroundegypt.ui.theme.AroundEgyptTheme
@@ -57,6 +60,8 @@ fun MySearchBar()
 @Composable
 fun RecommendedExperiences(sitesViewModel: SiteViewModel)
 {
+    val context = LocalContext.current
+
     //Recommended Experiences  constant text
     Text(text = Constants.HOME_RECOMMENDED_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING))
     val recommended by sitesViewModel.recommendedSites.observeAsState(emptyList())
@@ -80,7 +85,14 @@ fun RecommendedExperiences(sitesViewModel: SiteViewModel)
     LazyRow(modifier = Modifier.padding(16.dp))
     {
         items(recommended) {
-                site -> Column(modifier = Modifier.padding(end = 16.dp))
+                site -> Column(modifier = Modifier
+                    .padding(end = 16.dp)
+                    .clickable
+                    {
+                            val intent = Intent(context, ExperienceActivity::class.java)
+                            intent.putExtra("siteId", site.id)
+                            context.startActivity(intent)
+                    })
                 {
                     AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(120.dp))
                     Text(site.title, modifier = Modifier.padding(top = 4.dp))
@@ -92,6 +104,8 @@ fun RecommendedExperiences(sitesViewModel: SiteViewModel)
 @Composable
 fun MostRecentSites(sitesViewModel: SiteViewModel)
 {
+    val context = LocalContext.current
+
     //Most Recent Sites constant text
     Text(text = Constants.HOME_MOST_RECENT_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING))
 
@@ -120,7 +134,14 @@ fun MostRecentSites(sitesViewModel: SiteViewModel)
     Column ()
     {
         sites.forEach { site ->
-            Row(modifier = Modifier.padding(16.dp))
+            Row(modifier = Modifier
+                .padding(16.dp)
+                .clickable
+                {
+                    val intent = Intent(context, ExperienceActivity::class.java)
+                    intent.putExtra("siteId", site.id)
+                    context.startActivity(intent)
+                })
             {
                 AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(80.dp))
 
