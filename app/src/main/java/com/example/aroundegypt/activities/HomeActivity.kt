@@ -6,14 +6,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Text
@@ -38,7 +35,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { AroundEgyptTheme { SiteScreen() } }
+        setContent { AroundEgyptTheme { HomeScreen() } }
     }
 }
 
@@ -49,12 +46,14 @@ fun MySearchBar()
     //Search Text area
     var query by remember { mutableStateOf("") }
     var active by remember { mutableStateOf(false) }
-    SearchBar(query = query,
+    SearchBar(
+        query = query,
         onQueryChange = { query = it },
         onSearch = { /* Handle search submission */ },
         active = active,
         onActiveChange = { active = it },
-        placeholder = { Text(Constants.HOME_SEARCH_RECOMMEND_TEXT) },)
+        placeholder = { Text(Constants.HOME_SEARCH_RECOMMEND_TEXT) },
+        )
     {
         Text("Search results or suggestions will appear here.")
     }
@@ -68,96 +67,85 @@ fun RecommendedExperiences()
     val itemsList = listOf("Item 1", "Item 2", "Item 3", "Item 4", "Item 5", "Item 6", "Item 7", "Item 8")
 
     //Recommended Experiences horizontal row
-    LazyRow(modifier = Modifier.padding(16.dp)
-    ) {
-        items(itemsList) { item ->
+    LazyRow(modifier = Modifier.padding(16.dp))
+    {
+        items(itemsList)
+        {
+            item ->
             Text(text = item, modifier = Modifier.padding(horizontal = 8.dp))
         }
     }
 }
 
 @Composable
-fun MostRecentSites()
+fun MostRecentSites(sitesViewModel: SiteViewModel)
 {
     //Most Recent Sites constant text
     Text(text = Constants.HOME_MOST_RECENT_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING))
 
-    //Most Recent Sites view
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp))
+    val sitesLiveData = sitesViewModel.sites
+    val loadingLiveData = sitesViewModel.isLoading
+
+    val sites by sitesLiveData.observeAsState(emptyList())
+    val loading by loadingLiveData.observeAsState(true)
+
+    if (loading)
     {
-        // testing scroll view
-        repeat(50) { index ->
-            Text(
-                text = "V Item $index",
-                modifier = Modifier.padding(8.dp)
-            )
+        Text("Loading...", modifier = Modifier.padding(16.dp))
+        return
+    }
+
+    if (sites.isEmpty())
+    {
+        Column(modifier = Modifier.padding(16.dp))
+        {
+            Text("No experiences available right now.")
+            Text("Try again later.")
+        }
+        return
+    }
+
+    Column ()
+    {
+        sites.forEach { site ->
+            Row(modifier = Modifier.padding(16.dp))
+            {
+                AsyncImage(model = site.cover_photo,
+                    contentDescription = null,
+                    modifier = Modifier.size(80.dp)
+                )
+
+                Column(modifier = Modifier.padding(start = 16.dp)) {
+                    Text(site.title)
+                    Text("Likes: ${site.likes_no}")
+                }
+            }
         }
     }
 }
 
 @Composable
-fun HomeScreen()
+fun HomeScreen(sitesViewModel: SiteViewModel = viewModel())
 {
+    LaunchedEffect(Unit) { sitesViewModel.loadSites() }
+
     Column()
     {
-        val vScrollState = rememberScrollState()
-
         //Search Text area
         MySearchBar()
 
         //Home Screen Main Column
-        Column(modifier = Modifier.padding(top = 10.dp).verticalScroll(vScrollState))
+        LazyColumn(modifier = Modifier.padding(top = 10.dp))
         {
             //constant Welcome texts
-            Text(text = Constants.HOME_WELCOME_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING))
-            Text(text = Constants.HOME_WELCOME_DETAILS_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING))
+            item { Text(text = Constants.HOME_WELCOME_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING)) }
+            item { Text(text = Constants.HOME_WELCOME_DETAILS_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING)) }
 
             //Recommended Experiences horizontal scroll view
-            RecommendedExperiences()
+            item { RecommendedExperiences() }
 
             //Most Recent Sites view
-            MostRecentSites()
-        }
-    }
-
-}
-
-@Composable
-fun SiteScreen(sitesViewModel: SiteViewModel = viewModel()) {
-
-    val sites by sitesViewModel.sites.observeAsState(emptyList())
-    val loading by sitesViewModel.isLoading.observeAsState(true)
-
-    LaunchedEffect(Unit) {
-        sitesViewModel.loadSites()
-    }
-
-    if (loading) {
-        Text("Loading...")
-    }else {
-        if (sites.isEmpty()) {
-            // friendly fallback when no data
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("No experiences available right now.")
-                Text("Try the Home screen for recommendations.")
-            }
-        } else {
-            LazyColumn {
-                items(sites) { site ->
-                    Row(modifier = Modifier.padding(16.dp)) {
-//                    AsyncImage(
-//                        model = site.cover_photo,
-//                        contentDescription = null,
-//                        modifier = Modifier.size(80.dp)
-//                    )
-
-                        Column(modifier = Modifier.padding(start = 16.dp)) {
-                            Text(site.title)
-//                        Text("Likes: ${site.likes}")
-                        }
-                    }
-                }
-            }
+            item { MostRecentSites(sitesViewModel) }
         }
     }
 }
