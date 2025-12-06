@@ -36,6 +36,8 @@ interface SiteService
     //single site
     @GET("experiences/{id}")
     suspend fun getExperienceById(@Path("id") id: String): ExperienceResponse
+
+    
 }
 
 object RetrofitClient
