@@ -13,18 +13,28 @@ class SiteViewModel: ViewModel()
 {
     private val repository = SiteRepository()
 
+    //most recent sites
     private val _sites = MutableLiveData<List<Site>>()
     val sites: LiveData<List<Site>> = _sites
 
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> = _isLoading
 
+    //recommended sites
     private val _recommendedSites = MutableLiveData<List<Site>>()
     val recommendedSites: LiveData<List<Site>> = _recommendedSites
 
     private val _recommendedLoading = MutableLiveData<Boolean>()
     val recommendedLoading: LiveData<Boolean> = _recommendedLoading
 
+    //single site details
+    private val _experience = MutableLiveData<Site?>()
+    val experience: LiveData<Site?> = _experience
+
+    private val _experienceLoading = MutableLiveData<Boolean>()
+    val experienceLoading: LiveData<Boolean> = _experienceLoading
+
+    //load most recent sites
     fun loadSites()
     {
         _isLoading.value = true
@@ -45,6 +55,7 @@ class SiteViewModel: ViewModel()
         }
     }
 
+    //recommended sites
     fun loadRecommendedSites()
     {
         _recommendedLoading.value = true
@@ -58,6 +69,20 @@ class SiteViewModel: ViewModel()
                 _recommendedSites.value = emptyList()
             } finally {
                 _recommendedLoading.value = false
+            }
+        }
+    }
+
+    //single experience details
+    fun loadExperience(id: String) {
+        _experienceLoading.value = true
+        viewModelScope.launch {
+            try {
+                _experience.value = repository.fetchExperienceById(id)
+            } catch (e: Exception) {
+                _experience.value = null
+            } finally {
+                _experienceLoading.value = false
             }
         }
     }

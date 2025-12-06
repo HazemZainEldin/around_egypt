@@ -6,11 +6,18 @@ class SiteRepository {
 
     private val api = RetrofitClient.siteService
 
+    //most recent sites
     suspend fun fetchSites(): List<Site> {
         return api.getSites().data
     }
 
+    //recommended sites
     suspend fun fetchRecommendedSites(): List<Site> {
         return api.getRecommendedSites().data
+    }
+
+    //single site
+    suspend fun fetchExperienceById(id: String): Site {
+        return api.getExperienceById(id).data
     }
 }
