@@ -46,33 +46,37 @@ fun MySearchBar()
     //Search Text area
     var query by remember { mutableStateOf("") }
     var active by remember { mutableStateOf(false) }
-    SearchBar(
-        query = query,
-        onQueryChange = { query = it },
-        onSearch = { /* Handle search submission */ },
-        active = active,
-        onActiveChange = { active = it },
-        placeholder = { Text(Constants.HOME_SEARCH_RECOMMEND_TEXT) },
-        )
-    {
-        Text("Search results or suggestions will appear here.")
-    }
+
+    SearchBar(query = query, onQueryChange = { query = it }, onSearch = { /* Handle search submission */ },
+        active = active, onActiveChange = { active = it }, placeholder = { Text(Constants.HOME_SEARCH_RECOMMEND_TEXT) },)
+        {
+            Text("Search results or suggestions will appear here.")
+        }
 }
 
 @Composable
-fun RecommendedExperiences()
+fun RecommendedExperiences(sitesViewModel: SiteViewModel)
 {
     //Recommended Experiences  constant text
     Text(text = Constants.HOME_RECOMMENDED_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING))
-    val itemsList = listOf("Item 1", "Item 2", "Item 3", "Item 4", "Item 5", "Item 6", "Item 7", "Item 8")
+    val recommended by sitesViewModel.recommendedSites.observeAsState(emptyList())
 
-    //Recommended Experiences horizontal row
     LazyRow(modifier = Modifier.padding(16.dp))
     {
-        items(itemsList)
+        if (recommended.isEmpty())
         {
-            item ->
-            Text(text = item, modifier = Modifier.padding(horizontal = 8.dp))
+            item { Text("Loading...", modifier = Modifier.padding(8.dp)) }
+        }
+        else
+        {
+            items(recommended)
+            {
+                site -> Column(modifier = Modifier.padding(end = 16.dp))
+                {
+                    AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(120.dp))
+                    Text(site.title, modifier = Modifier.padding(top = 4.dp))
+                }
+            }
         }
     }
 }
@@ -110,12 +114,10 @@ fun MostRecentSites(sitesViewModel: SiteViewModel)
         sites.forEach { site ->
             Row(modifier = Modifier.padding(16.dp))
             {
-                AsyncImage(model = site.cover_photo,
-                    contentDescription = null,
-                    modifier = Modifier.size(80.dp)
-                )
+                AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(80.dp))
 
-                Column(modifier = Modifier.padding(start = 16.dp)) {
+                Column(modifier = Modifier.padding(start = 16.dp))
+                {
                     Text(site.title)
                     Text("Likes: ${site.likes_no}")
                 }
@@ -127,7 +129,11 @@ fun MostRecentSites(sitesViewModel: SiteViewModel)
 @Composable
 fun HomeScreen(sitesViewModel: SiteViewModel = viewModel())
 {
-    LaunchedEffect(Unit) { sitesViewModel.loadSites() }
+    LaunchedEffect(Unit)
+    {
+        sitesViewModel.loadSites()
+        sitesViewModel.loadRecommendedSites()
+    }
 
     Column()
     {
@@ -142,7 +148,7 @@ fun HomeScreen(sitesViewModel: SiteViewModel = viewModel())
             item { Text(text = Constants.HOME_WELCOME_DETAILS_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING)) }
 
             //Recommended Experiences horizontal scroll view
-            item { RecommendedExperiences() }
+            item { RecommendedExperiences(sitesViewModel) }
 
             //Most Recent Sites view
             item { MostRecentSites(sitesViewModel) }
