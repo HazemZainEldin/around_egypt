@@ -9,4 +9,8 @@ class SiteRepository {
     suspend fun fetchSites(): List<Site> {
         return api.getSites().data
     }
+
+    suspend fun fetchRecommendedSites(): List<Site> {
+        return api.getRecommendedSites().data
+    }
 }

@@ -5,6 +5,7 @@ import com.example.aroundegypt.utils.ApiConstants
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
+import retrofit2.http.Query
 
 data class ApiResponse(
     val meta: Meta,
@@ -19,6 +20,10 @@ data class Meta(
 interface SiteService {
     @GET("experiences")
     suspend fun getSites(): ApiResponse
+
+    @GET("experiences")
+    suspend fun getRecommendedSites(@Query("filter[recommended]")
+                                        recommended: Boolean = true): ApiResponse
 }
 
 object RetrofitClient {
