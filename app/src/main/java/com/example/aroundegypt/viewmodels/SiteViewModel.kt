@@ -9,8 +9,7 @@ import com.example.aroundegypt.classes.Site
 import com.example.aroundegypt.operations.SiteRepository
 import kotlinx.coroutines.launch
 import android.util.Log
-import com.example.aroundegypt.MyApp
-import com.example.aroundegypt.operations.LikeRepository
+import com.example.aroundegypt.operations.LikesStorage
 
 class SiteViewModel: ViewModel()
 {
@@ -38,17 +37,8 @@ class SiteViewModel: ViewModel()
     val experienceLoading: LiveData<Boolean> = _experienceLoading
 
     //for site likes
-    private val likeDao = MyApp.database.likedSiteDao()
-    private val likeRepository = LikeRepository(likeDao)
-
     private val _likedIds = MutableLiveData<Set<String>>(emptySet())
     val likedIds: LiveData<Set<String>> = _likedIds
-
-    init {
-        viewModelScope.launch {
-            _likedIds.value = likeRepository.getLikedIds()
-        }
-    }
 
     //load most recent sites
     fun loadSites()
@@ -104,41 +94,21 @@ class SiteViewModel: ViewModel()
     }
 
     //like sites action
-//    fun likeSite(context: Context, id: String) {
-//        // Save locally FIRST to update UI instantly
-//        LikesStorage.setLiked(context, id)
-//
-//        // Update LiveData
-//        val updated = _likedIds.value!!.toMutableSet()
-//        updated.add(id)
-//        _likedIds.value = updated
-//
-//        // Try API call (no need to handle errors since offline like is allowed)
-//        viewModelScope.launch {
-//            try {
-//                repository.likeSite(id)
-//            } catch (e: Exception) {
-//                // ignore — offline mode allowed
-//            }
-//        }
-//    }
+    fun likeSite(context: Context, id: String) {
+        // Save locally FIRST to update UI instantly
+        LikesStorage.setLiked(context, id)
 
-    fun likeSite(id: String) {
+        // Update LiveData
+        val updated = _likedIds.value!!.toMutableSet()
+        updated.add(id)
+        _likedIds.value = updated
+
+        // Try API call (no need to handle errors since offline like is allowed)
         viewModelScope.launch {
-
-            // 1. Store like offline in Room immediately
-            likeRepository.likeSite(id)
-
-            // 2. Update LiveData so UI updates instantly
-            val updated = _likedIds.value!!.toMutableSet()
-            updated.add(id)
-            _likedIds.value = updated
-
-            // 3. Try sync with API (ignore failures, sync later via WorkManager)
             try {
                 repository.likeSite(id)
             } catch (e: Exception) {
-                // Offline: WorkManager will sync later
+                // ignore — offline mode allowed
             }
         }
     }

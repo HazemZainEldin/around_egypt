@@ -1,32 +1,17 @@
 package com.example.aroundegypt.operations
 import android.content.Context
 
-//object LikesStorage {
-//
-//    private const val PREF_NAME = "liked_sites"
-//
-//    fun isLiked(context: Context, id: String): Boolean {
-//        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-//        return prefs.getBoolean(id, false)
-//    }
-//
-//    fun setLiked(context: Context, id: String) {
-//        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-//        prefs.edit().putBoolean(id, true).apply()
-//    }
-//}
+object LikesStorage {
 
-class LikeRepository(private val dao: LikedSiteDao) {
+    private const val PREF_NAME = "liked_sites"
 
-    suspend fun likeSite(id: String) {
-        dao.insert(LikedSite(id))
+    fun isLiked(context: Context, id: String): Boolean {
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        return prefs.getBoolean(id, false)
     }
 
-    suspend fun getLikedIds(): Set<String> {
-        return dao.getAllLikedIds().toSet()
-    }
-
-    suspend fun isLiked(id: String): Boolean {
-        return dao.isLiked(id)
+    fun setLiked(context: Context, id: String) {
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(id, true).apply()
     }
 }
