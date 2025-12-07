@@ -224,7 +224,14 @@ fun MostRecentSites(sitesViewModel: SiteViewModel)
                     context.startActivity(intent)
                 })
             {
-                AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(80.dp))
+//                AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(80.dp))
+
+                AsyncImage(model = ImageRequest.Builder(LocalContext.current)
+                    .data(site.cover_photo)
+                    .diskCachePolicy(CachePolicy.ENABLED)   // load from disk
+                    .networkCachePolicy(CachePolicy.ENABLED) // save to disk
+                    .build(), contentDescription = null,
+                    modifier = Modifier.size(120.dp))
 
                 Column(modifier = Modifier.padding(start = 16.dp))
                 {
