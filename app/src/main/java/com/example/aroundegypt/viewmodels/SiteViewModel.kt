@@ -11,9 +11,9 @@ import kotlinx.coroutines.launch
 import android.util.Log
 import com.example.aroundegypt.operations.LikesStorage
 
-class SiteViewModel: ViewModel()
+class SiteViewModel(private val context: Context): ViewModel()
 {
-    private val repository = RepositoryOperations()
+    private val repository = RepositoryOperations(context)
 
     //most recent sites
     private val _sites = MutableLiveData<List<Site>>()

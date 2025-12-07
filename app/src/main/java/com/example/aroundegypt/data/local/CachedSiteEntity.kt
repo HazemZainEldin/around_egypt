@@ -12,5 +12,6 @@ data class CachedSiteEntity(
     val description: String?,
     val city: String?,
     val views_no: Int,
-    val likes_no: Int
+    val likes_no: Int,
+    val isRecommended: Boolean = false
 )

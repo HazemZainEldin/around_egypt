@@ -41,6 +41,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.graphics.Color
 import com.example.aroundegypt.classes.Site
+import com.example.aroundegypt.viewmodels.SiteViewModelFactory
 
 class HomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -267,8 +268,11 @@ fun SearchResult(site: Site, context: Context)
 }
 
 @Composable
-fun HomeScreen(sitesViewModel: SiteViewModel = viewModel())
+fun HomeScreen()
 {
+    val context = LocalContext.current
+    val sitesViewModel: SiteViewModel = viewModel(factory = SiteViewModelFactory(context))
+
     LaunchedEffect(Unit)
     {
         sitesViewModel.loadSites()

@@ -33,6 +33,7 @@ import coil.compose.AsyncImage
 import com.example.aroundegypt.activities.ui.theme.AroundEgyptTheme
 import com.example.aroundegypt.classes.cityName
 import com.example.aroundegypt.viewmodels.SiteViewModel
+import com.example.aroundegypt.viewmodels.SiteViewModelFactory
 
 class ExperienceActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,7 +44,9 @@ class ExperienceActivity : ComponentActivity() {
         val id = intent.getStringExtra("siteId") ?: return
 
         setContent {
-            val siteViewModel: SiteViewModel = viewModel()
+//            val siteViewModel: SiteViewModel = viewModel()
+            val context = LocalContext.current
+            val siteViewModel: SiteViewModel = viewModel(factory = SiteViewModelFactory(context))
             LaunchedEffect(Unit) { siteViewModel.loadExperience(id) }
 
             AroundEgyptTheme {
@@ -101,6 +104,6 @@ fun ExperienceScreen(siteViewModel: SiteViewModel)
         }
         Text("City: ${site.cityName()}", Modifier.padding(top = 8.dp))
 
-        Text(text = site.description, Modifier.padding(top = 16.dp))
+        site.description?.let { Text(text = it, Modifier.padding(top = 16.dp)) }
     }
 }

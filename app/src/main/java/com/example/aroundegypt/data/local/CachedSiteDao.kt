@@ -9,11 +9,11 @@ import androidx.room.Query
 interface CachedSiteDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAll(sites: List<CachedSiteEntity>)
+    suspend fun saveRecommended(sites: List<CachedSiteEntity>)
 
-    @Query("SELECT * FROM cached_sites")
-    suspend fun getAllSites(): List<CachedSiteEntity>
+    @Query("SELECT * FROM cached_sites WHERE isRecommended = 1")
+    suspend fun getRecommended(): List<CachedSiteEntity>
 
-    @Query("DELETE FROM cached_sites")
-    suspend fun clear()
+    @Query("DELETE FROM cached_sites WHERE isRecommended = 1")
+    suspend fun clearRecommended()
 }
