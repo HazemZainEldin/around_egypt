@@ -40,6 +40,13 @@ class SiteViewModel: ViewModel()
     private val _likedIds = MutableLiveData<Set<String>>(emptySet())
     val likedIds: LiveData<Set<String>> = _likedIds
 
+    //search
+    private val _searchResults = MutableLiveData<List<Site>>(emptyList())
+    val searchResults: LiveData<List<Site>> = _searchResults
+
+    private val _isSearching = MutableLiveData(false)
+    val isSearching: LiveData<Boolean> = _isSearching
+
     //load most recent sites
     fun loadSites()
     {
@@ -111,6 +118,27 @@ class SiteViewModel: ViewModel()
                 // ignore — offline mode allowed
             }
         }
+    }
+
+    fun searchExperiences(query: String) {
+        if (query.isBlank()) return
+
+        _isLoading.value = true
+        _isSearching.value = true
+
+        viewModelScope.launch {
+            try {
+                val results = repository.searchExperiences(query)
+                _searchResults.value = results
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun clearSearch() {
+        _searchResults.value = emptyList()
+        _isSearching.value = false
     }
 
 }
