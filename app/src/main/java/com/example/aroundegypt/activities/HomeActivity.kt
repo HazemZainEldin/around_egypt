@@ -42,6 +42,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModelProvider
+import coil.request.CachePolicy
+import coil.request.ImageRequest
 import com.example.aroundegypt.classes.Site
 import com.example.aroundegypt.viewmodels.SiteViewModelFactory
 
@@ -144,7 +146,12 @@ fun RecommendedExperiences(sitesViewModel: SiteViewModel)
                     })
                 {
 
-                    AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(120.dp))
+                    AsyncImage(model = ImageRequest.Builder(LocalContext.current)
+                        .data(site.cover_photo)
+                        .diskCachePolicy(CachePolicy.ENABLED)   // load from disk
+                        .networkCachePolicy(CachePolicy.ENABLED) // save to disk
+                        .build(), contentDescription = null,
+                        modifier = Modifier.size(120.dp))
 
                     Row()
                     {
