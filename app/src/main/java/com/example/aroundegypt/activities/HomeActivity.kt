@@ -1,5 +1,6 @@
 package com.example.aroundegypt.activities
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.graphics.Color
+import com.example.aroundegypt.classes.Site
 
 class HomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -245,6 +247,26 @@ fun MostRecentSites(sitesViewModel: SiteViewModel)
 }
 
 @Composable
+fun SearchResult(site: Site, context: Context)
+{
+    Row(
+        modifier = Modifier
+            .padding(16.dp)
+            .clickable {
+                val intent = Intent(context, ExperienceActivity::class.java)
+                intent.putExtra("siteId", site.id)
+                context.startActivity(intent)
+            }
+    ) {
+        AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(80.dp))
+        Column(Modifier.padding(start = 16.dp)) {
+            Text(site.title)
+            Text("Likes: ${site.likes_no}")
+        }
+    }
+}
+
+@Composable
 fun HomeScreen(sitesViewModel: SiteViewModel = viewModel())
 {
     LaunchedEffect(Unit)
@@ -274,21 +296,22 @@ fun HomeScreen(sitesViewModel: SiteViewModel = viewModel())
                 } else {
                     items(results) { site ->
                         val context = LocalContext.current
-                        Row(
-                            modifier = Modifier
-                                .padding(16.dp)
-                                .clickable {
-                                    val intent = Intent(context, ExperienceActivity::class.java)
-                                    intent.putExtra("siteId", site.id)
-                                    context.startActivity(intent)
-                                }
-                        ) {
-                            AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(80.dp))
-                            Column(Modifier.padding(start = 16.dp)) {
-                                Text(site.title)
-                                Text("Likes: ${site.likes_no}")
-                            }
-                        }
+                        SearchResult(site, context)
+//                        Row(
+//                            modifier = Modifier
+//                                .padding(16.dp)
+//                                .clickable {
+//                                    val intent = Intent(context, ExperienceActivity::class.java)
+//                                    intent.putExtra("siteId", site.id)
+//                                    context.startActivity(intent)
+//                                }
+//                        ) {
+//                            AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(80.dp))
+//                            Column(Modifier.padding(start = 16.dp)) {
+//                                Text(site.title)
+//                                Text("Likes: ${site.likes_no}")
+//                            }
+//                        }
                     }
                 }
 
