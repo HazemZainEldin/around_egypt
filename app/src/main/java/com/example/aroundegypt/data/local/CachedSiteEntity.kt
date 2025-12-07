@@ -5,10 +5,12 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "cached_sites")
 data class CachedSiteEntity(
-    @PrimaryKey val id: Int,
+    @PrimaryKey val id: String,
     val title: String,
-    val image: String?,
+    val cover_photo: String?,
+    val detailed_description: String?,
     val description: String?,
     val city: String?,
-    val category: String?
+    val views_no: Int,
+    val likes_no: Int
 )

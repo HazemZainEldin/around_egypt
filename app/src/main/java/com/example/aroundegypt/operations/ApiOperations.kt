@@ -25,7 +25,7 @@ data class ExperienceResponse(
     val data: Site
 )
 
-interface SiteService
+interface ApiOperations
 {
     //most recent sites
     @GET("experiences")
@@ -51,11 +51,11 @@ interface SiteService
 object RetrofitClient
 {
     private const val BASE_URL = ApiConstants.API_DOMAIN
-    val siteService: SiteService by lazy {
+    val siteService: ApiOperations by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-            .create(SiteService::class.java)
+            .create(ApiOperations::class.java)
     }
 }
