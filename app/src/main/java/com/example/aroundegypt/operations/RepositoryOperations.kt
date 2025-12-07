@@ -16,7 +16,44 @@ class RepositoryOperations (context: Context)
 
     //most recent sites
     suspend fun fetchSites(): List<Site> {
-        return api.getSites().data
+//        return api.getSites().data
+        return try {
+        val apiList = api.getSites().data
+
+        // convert API → Cache
+        val cached = apiList.map {
+            CachedSiteEntity(
+                id = it.id,
+                title = it.title ?: "",
+                cover_photo = it.cover_photo,
+                detailed_description = it.detailed_description,
+                description = it.description,
+                city = it.cityName(),
+                views_no = it.views_no,
+                likes_no = it.likes_no,
+                isRecommended = false
+            )
+        }
+
+        cacheDao.clearMostRecent()
+        cacheDao.saveMostRecent(cached)
+
+        apiList
+    } catch (e: Exception) {
+    cacheDao.getMostRecent().map {
+        Site(
+            id = it.id,
+            title = it.title,
+            cover_photo = it.cover_photo,
+            detailed_description = it.detailed_description,
+            description = it.description,
+//                    city = it.city as City?,
+            views_no = it.views_no,
+            likes_no = it.likes_no
+        )
+    }
+}
+
     }
 
     //recommended sites
@@ -48,8 +85,6 @@ class RepositoryOperations (context: Context)
 
             apiList
         } catch (e: Exception) {
-            Log.e("offffffffffffffline", "offffofffff", e)
-            // Offline → convert cache → API model
             cacheDao.getRecommended().map {
                 Site(
                     id = it.id,

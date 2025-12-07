@@ -5,7 +5,8 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "cached_sites")
 data class CachedSiteEntity(
-    @PrimaryKey val id: String,
+    @PrimaryKey(autoGenerate = true) val cacheId: Int = 0,
+    val id: String,
     val title: String,
     val cover_photo: String?,
     val detailed_description: String?,

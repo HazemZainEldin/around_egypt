@@ -16,4 +16,13 @@ interface CachedSiteDao {
 
     @Query("DELETE FROM cached_sites WHERE isRecommended = 1")
     suspend fun clearRecommended()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveMostRecent(sites: List<CachedSiteEntity>)
+
+    @Query("SELECT * FROM cached_sites WHERE isRecommended = 0")
+    suspend fun getMostRecent(): List<CachedSiteEntity>
+
+    @Query("DELETE FROM cached_sites WHERE isRecommended = 0")
+    suspend fun clearMostRecent()
 }
