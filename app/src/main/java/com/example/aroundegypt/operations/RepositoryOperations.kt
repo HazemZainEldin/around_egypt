@@ -28,7 +28,9 @@ class RepositoryOperations (context: Context)
                 cover_photo = it.cover_photo,
                 detailed_description = it.detailed_description,
                 description = it.description,
-                city = it.cityName(),
+//                city = it.cityName(),
+//                city = it.city?.name,
+                city = "",
                 views_no = it.views_no,
                 likes_no = it.likes_no,
                 isRecommended = false
@@ -56,11 +58,6 @@ class RepositoryOperations (context: Context)
 
     }
 
-    //recommended sites
-//    suspend fun fetchRecommendedSites(): List<Site> {
-//        return api.getRecommendedSites().data
-//    }
-
     suspend fun fetchRecommendedSites(): List<Site> {
         return try {
             val apiList = api.getRecommendedSites().data
@@ -73,7 +70,9 @@ class RepositoryOperations (context: Context)
                     cover_photo = it.cover_photo,
                     detailed_description = it.detailed_description,
                     description = it.description,
-                    city = it.cityName(),
+//                    city = it.cityName(),
+//                    city = it.city?.name,
+                    city = "",
                     views_no = it.views_no,
                     likes_no = it.likes_no,
                     isRecommended = true
@@ -102,8 +101,44 @@ class RepositoryOperations (context: Context)
 
 
     //single site
-    suspend fun fetchExperienceById(id: String): Site {
-        return api.getExperienceById(id).data
+    suspend fun fetchExperienceById(id: String): Site? {
+//        return api.getExperienceById(id).data
+        return try {
+            val online = api.getExperienceById(id).data
+
+            if (online != null) {
+                cacheDao.saveDetails(
+                    CachedSiteEntity(
+                        cacheId = 0,
+                        id = online.id,
+                        title = online.title ?: "",
+                        description = online.description,
+                        detailed_description = online.detailed_description,
+                        cover_photo = online.cover_photo,
+//                        city = online.city?.name,
+                        city = "",
+                        likes_no = online.likes_no,
+                        views_no = online.views_no,
+                        isRecommended = false
+                    )
+                )
+            }
+
+            online
+        } catch (e: Exception) {
+            cacheDao.getSiteById(id)?.let { cached ->
+                Site(
+                    id = cached.id,
+                    title = cached.title,
+                    description = cached.description,
+                    detailed_description = cached.detailed_description,
+                    cover_photo = cached.cover_photo,
+//                    city = cached.city as City?,
+                    views_no = cached.views_no,
+                    likes_no = cached.likes_no
+                )
+            }
+        }
     }
 
     //like site action
@@ -114,40 +149,5 @@ class RepositoryOperations (context: Context)
     suspend fun searchExperiences(query: String): List<Site> {
         return api.searchSites(query).data
     }
-
-
-//    //save recommended sites offline
-//    suspend fun cacheRecommendedSites(sites: List<Site>) {
-//        val entities = sites.map {
-//            CachedSiteEntity(
-//                id = it.id,
-//                title = it.title ?: "",
-//                cover_photo = it.cover_photo,
-//                detailed_description = it.detailed_description,
-//                description = it.description,
-//                city = it.cityName(),
-//                views_no = it.views_no,
-//                likes_no = it.likes_no
-//            )
-//        }
-//
-//        db.cachedSiteDao().clear()
-//        db.cachedSiteDao().insertAll(entities)
-//    }
-//
-//    suspend fun loadCachedRecommendedSites(): List<Site> {
-//        return db.cachedSiteDao().getAllSites().map {
-//            Site(
-//                id = it.id,
-//                title = it.title,
-//                cover_photo = it.cover_photo,
-//                detailed_description = it.detailed_description,
-//                description = it.description,
-//                city = it.city as City?,
-//                views_no = it.views_no,
-//                likes_no = it.likes_no
-//            )
-//        }
-//    }
 
 }
