@@ -44,8 +44,8 @@ interface SiteService
     suspend fun likeExperience(@Path("id") id: String): Response<Unit>
 
     //Search API
-    @GET("api/v2/experiences")
-    suspend fun searchExperiences(@Query("filter[title]") title: String): ApiResponse
+    @GET("experiences")
+    suspend fun searchSites(@Query("filter[title]") title: String): ApiResponse
 }
 
 object RetrofitClient

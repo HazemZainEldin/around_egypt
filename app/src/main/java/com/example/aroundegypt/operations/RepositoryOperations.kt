@@ -26,8 +26,7 @@ class SiteRepository {
         api.likeExperience(id)
     }
 
-    //search sites
-    suspend fun search(title: String): List<Site> {
-        return api.searchExperiences(title).data
+    suspend fun searchExperiences(query: String): List<Site> {
+        return api.searchSites("query").data
     }
 }
