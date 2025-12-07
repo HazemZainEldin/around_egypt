@@ -278,7 +278,6 @@ fun HomeScreen(sitesViewModel: SiteViewModel = viewModel())
     Column()
     {
         //Search Text area
-//        MySearchBar()
         MySearchBar(sitesViewModel)
 
         // Search results block
@@ -288,34 +287,23 @@ fun HomeScreen(sitesViewModel: SiteViewModel = viewModel())
         //Home Screen Main Column
         LazyColumn(modifier = Modifier.padding(top = 10.dp))
         {
-            if (searching) {
-                if (results.isEmpty()) {
-                    item {
-                        Text("No results found.", Modifier.padding(16.dp))
-                    }
-                } else {
-                    items(results) { site ->
-                        val context = LocalContext.current
+            //check for a search
+            if (searching)
+            {
+                if (results.isEmpty())
+                {
+                    item { Text("No results found.", Modifier.padding(16.dp)) }
+                } else
+                {
+                    items(results)
+                    {
+                        site -> val context = LocalContext.current
+                        //search result if found
                         SearchResult(site, context)
-//                        Row(
-//                            modifier = Modifier
-//                                .padding(16.dp)
-//                                .clickable {
-//                                    val intent = Intent(context, ExperienceActivity::class.java)
-//                                    intent.putExtra("siteId", site.id)
-//                                    context.startActivity(intent)
-//                                }
-//                        ) {
-//                            AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(80.dp))
-//                            Column(Modifier.padding(start = 16.dp)) {
-//                                Text(site.title)
-//                                Text("Likes: ${site.likes_no}")
-//                            }
-//                        }
                     }
                 }
 
-                // RETURN so Recommended + Recent do NOT show during search
+                // return so Recommended and Recent do not show in search
                 return@LazyColumn
             }
 
