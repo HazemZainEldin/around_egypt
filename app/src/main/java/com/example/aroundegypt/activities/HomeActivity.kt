@@ -48,19 +48,56 @@ class HomeActivity : ComponentActivity() {
     }
 }
 
+//@OptIn(ExperimentalMaterial3Api::class)
+//@Composable
+//fun MySearchBar()
+//{
+//    //Search Text area
+//    var query by remember { mutableStateOf("") }
+//    var active by remember { mutableStateOf(false) }
+//
+//    SearchBar(query = query, onQueryChange = { query = it }, onSearch = { /* Handle search submission */ },
+//        active = active, onActiveChange = { active = it }, placeholder = { Text(Constants.HOME_SEARCH_RECOMMEND_TEXT) },)
+//        {
+//            Text("Search results or suggestions will appear here.")
+//        }
+//}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MySearchBar()
+fun MySearchBar(viewModel: SiteViewModel)
 {
-    //Search Text area
     var query by remember { mutableStateOf("") }
     var active by remember { mutableStateOf(false) }
 
-    SearchBar(query = query, onQueryChange = { query = it }, onSearch = { /* Handle search submission */ },
-        active = active, onActiveChange = { active = it }, placeholder = { Text(Constants.HOME_SEARCH_RECOMMEND_TEXT) },)
-        {
-            Text("Search results or suggestions will appear here.")
+    SearchBar(
+        query = query,
+        onQueryChange = { query = it },
+        onSearch = {
+            if (query.isNotBlank()) {
+                viewModel.searchExperiences(query)
+                active = false
+            }
+        },
+        active = active,
+        onActiveChange = { active = it },
+        placeholder = { Text("Search experiences") },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                Text(
+                    "Clear",
+                    modifier = Modifier
+                        .padding(end = 10.dp)
+                        .clickable {
+                            query = ""
+                            viewModel.clearSearch()
+                        }
+                )
+            }
         }
+    ) {
+        Text("Press search to find experiences")
+    }
 }
 
 @Composable
@@ -219,11 +256,46 @@ fun HomeScreen(sitesViewModel: SiteViewModel = viewModel())
     Column()
     {
         //Search Text area
-        MySearchBar()
+//        MySearchBar()
+        MySearchBar(sitesViewModel)
+
+        // Search results block
+        val results by sitesViewModel.searchResults.observeAsState(emptyList())
+        val searching by sitesViewModel.isSearching.observeAsState(false)
 
         //Home Screen Main Column
         LazyColumn(modifier = Modifier.padding(top = 10.dp))
         {
+            if (searching) {
+                if (results.isEmpty()) {
+                    item {
+                        Text("No results found.", Modifier.padding(16.dp))
+                    }
+                } else {
+                    items(results) { site ->
+                        val context = LocalContext.current
+                        Row(
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .clickable {
+                                    val intent = Intent(context, ExperienceActivity::class.java)
+                                    intent.putExtra("siteId", site.id)
+                                    context.startActivity(intent)
+                                }
+                        ) {
+                            AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(80.dp))
+                            Column(Modifier.padding(start = 16.dp)) {
+                                Text(site.title)
+                                Text("Likes: ${site.likes_no}")
+                            }
+                        }
+                    }
+                }
+
+                // RETURN so Recommended + Recent do NOT show during search
+                return@LazyColumn
+            }
+
             //constant Welcome texts
             item { Text(text = Constants.HOME_WELCOME_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING)) }
             item { Text(text = Constants.HOME_WELCOME_DETAILS_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING)) }

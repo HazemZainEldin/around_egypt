@@ -120,4 +120,25 @@ class SiteViewModel: ViewModel()
         }
     }
 
+    fun searchExperiences(query: String) {
+        if (query.isBlank()) return
+
+        _isLoading.value = true
+        _isSearching.value = true
+
+        viewModelScope.launch {
+            try {
+                val results = repository.searchExperiences(query)
+                _searchResults.value = results
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun clearSearch() {
+        _searchResults.value = emptyList()
+        _isSearching.value = false
+    }
+
 }

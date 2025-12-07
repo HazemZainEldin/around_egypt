@@ -27,6 +27,6 @@ class SiteRepository {
     }
 
     suspend fun searchExperiences(query: String): List<Site> {
-        return api.searchSites("query").data
+        return api.searchSites(query).data
     }
 }
