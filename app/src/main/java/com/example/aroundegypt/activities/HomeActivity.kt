@@ -10,11 +10,16 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Text
@@ -40,7 +45,13 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModelProvider
 import coil.request.CachePolicy
 import coil.request.ImageRequest
@@ -55,21 +66,6 @@ class HomeActivity : ComponentActivity() {
     }
 }
 
-//@OptIn(ExperimentalMaterial3Api::class)
-//@Composable
-//fun MySearchBar()
-//{
-//    //Search Text area
-//    var query by remember { mutableStateOf("") }
-//    var active by remember { mutableStateOf(false) }
-//
-//    SearchBar(query = query, onQueryChange = { query = it }, onSearch = { /* Handle search submission */ },
-//        active = active, onActiveChange = { active = it }, placeholder = { Text(Constants.HOME_SEARCH_RECOMMEND_TEXT) },)
-//        {
-//            Text("Search results or suggestions will appear here.")
-//        }
-//}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MySearchBar(viewModel: SiteViewModel)
@@ -79,6 +75,7 @@ fun MySearchBar(viewModel: SiteViewModel)
 
     SearchBar(
         query = query,
+        modifier = Modifier.padding(15.dp),
         onQueryChange = { query = it },
         onSearch = {
             if (query.isNotBlank()) {
@@ -114,7 +111,10 @@ fun RecommendedExperiences(sitesViewModel: SiteViewModel)
     val likedIds by sitesViewModel.likedIds.observeAsState(emptySet())
 
     //Recommended Experiences  constant text
-    Text(text = Constants.HOME_RECOMMENDED_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING))
+    Text(text = Constants.HOME_RECOMMENDED_TEXT,
+        modifier = Modifier.padding(top = 30.dp, start = 15.dp),
+        style = TextStyle(fontSize = 24.sp), fontWeight = FontWeight.Bold)
+
     val recommended by sitesViewModel.recommendedSites.observeAsState(emptyList())
     val loading by sitesViewModel.recommendedLoading.observeAsState(true)
 
@@ -133,11 +133,11 @@ fun RecommendedExperiences(sitesViewModel: SiteViewModel)
         return
     }
 
-    LazyRow(modifier = Modifier.padding(16.dp))
+    LazyRow(modifier = Modifier.padding(15.dp))
     {
         items(recommended) {
                 site -> Column(modifier = Modifier
-                    .padding(end = 16.dp)
+                    .padding(end = 10.dp)
                     .clickable
                     {
                             val intent = Intent(context, ExperienceActivity::class.java)
@@ -151,12 +151,15 @@ fun RecommendedExperiences(sitesViewModel: SiteViewModel)
                         .diskCachePolicy(CachePolicy.ENABLED)   // load from disk
                         .networkCachePolicy(CachePolicy.ENABLED) // save to disk
                         .build(), contentDescription = null,
-                        modifier = Modifier.size(120.dp))
+                        contentScale = ContentScale.FillBounds,
+                        modifier = Modifier.height(150.dp).width(300.dp)
+                            .clip(RoundedCornerShape(16.dp)))
+//                        modifier = Modifier.size(300.dp))
 
                     Row()
                     {
-                        Text(site.title, modifier = Modifier.padding(top = 4.dp))
-                        Text("  ${site.likes_no}")
+                        Text(site.title, modifier = Modifier.padding(top = 15.dp).width(200.dp))
+                        Text("  ${site.likes_no}", modifier = Modifier.padding(top = 15.dp))
                         //like button
                         IconButton(
                             onClick = {
@@ -188,7 +191,9 @@ fun MostRecentSites(sitesViewModel: SiteViewModel)
     val likedIds by sitesViewModel.likedIds.observeAsState(emptySet())
 
     //Most Recent Sites constant text
-    Text(text = Constants.HOME_MOST_RECENT_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING))
+    Text(text = Constants.HOME_MOST_RECENT_TEXT,
+        modifier = Modifier.padding(top = 20.dp, start = 15.dp),
+        style = TextStyle(fontSize = 24.sp), fontWeight = FontWeight.Bold)
 
     val sitesLiveData = sitesViewModel.sites
     val loadingLiveData = sitesViewModel.isLoading
@@ -215,7 +220,7 @@ fun MostRecentSites(sitesViewModel: SiteViewModel)
     Column ()
     {
         sites.forEach { site ->
-            Row(modifier = Modifier
+            Column(modifier = Modifier
                 .padding(16.dp)
                 .clickable
                 {
@@ -226,37 +231,42 @@ fun MostRecentSites(sitesViewModel: SiteViewModel)
             {
 //                AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(80.dp))
 
-                AsyncImage(model = ImageRequest.Builder(LocalContext.current)
-                    .data(site.cover_photo)
-                    .diskCachePolicy(CachePolicy.ENABLED)   // load from disk
-                    .networkCachePolicy(CachePolicy.ENABLED) // save to disk
-                    .build(), contentDescription = null,
-                    modifier = Modifier.size(120.dp))
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(site.cover_photo)
+                        .diskCachePolicy(CachePolicy.ENABLED)   // load from disk
+                        .networkCachePolicy(CachePolicy.ENABLED) // save to disk
+                        .build(), contentDescription = null,
+                        contentScale = ContentScale.FillBounds,
+                        modifier = Modifier.height(150.dp).width(300.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                )
 
-                Column(modifier = Modifier.padding(start = 16.dp))
+//                Row(modifier = Modifier.padding(start = 16.dp))
+                Row()
                 {
-                    Text(site.title)
-                    Text("Likes: ${site.likes_no}")
-                }
+                    Text(site.title, modifier = Modifier.padding(top = 15.dp).width(200.dp))
+                    Text("  ${site.likes_no}", modifier = Modifier.padding(top = 15.dp))
 
-                //Heart Button for likes
-                IconButton(
-                    onClick =
-                        {
-                        if (!likedIds.contains(site.id))
-                            sitesViewModel.likeSite(context, site.id)
-                        },
-                    enabled = !likedIds.contains(site.id)
+                    //Heart Button for likes
+                    IconButton(
+                        onClick =
+                            {
+                                if (!likedIds.contains(site.id))
+                                    sitesViewModel.likeSite(context, site.id)
+                            },
+                        enabled = !likedIds.contains(site.id)
                     ) {
-                    Icon(
-                        imageVector =
-                            if (likedIds.contains(site.id))
-                                        Icons.Filled.Favorite
-                        else
-                            Icons.Outlined.FavoriteBorder,
-                        contentDescription = "Like",
-                        tint = if (likedIds.contains(site.id)) Color.Red else Color.Gray
-                    )
+                        Icon(
+                            imageVector =
+                                if (likedIds.contains(site.id))
+                                    Icons.Filled.Favorite
+                                else
+                                    Icons.Outlined.FavoriteBorder,
+                            contentDescription = "Like",
+                            tint = if (likedIds.contains(site.id)) Color.Red else Color.Gray
+                        )
+                    }
                 }
             }
         }
@@ -266,7 +276,7 @@ fun MostRecentSites(sitesViewModel: SiteViewModel)
 @Composable
 fun SearchResult(site: Site, context: Context)
 {
-    Row(
+    Column(
         modifier = Modifier
             .padding(16.dp)
             .clickable {
@@ -275,10 +285,14 @@ fun SearchResult(site: Site, context: Context)
                 context.startActivity(intent)
             }
     ) {
-        AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.size(80.dp))
-        Column(Modifier.padding(start = 16.dp)) {
-            Text(site.title)
-            Text("Likes: ${site.likes_no}")
+        AsyncImage(model = site.cover_photo, contentDescription = null,
+            contentScale = ContentScale.FillBounds,
+            modifier = Modifier.height(150.dp).width(300.dp)
+                    .clip(RoundedCornerShape(16.dp)))
+
+        Row(Modifier.padding(start = 16.dp)) {
+            Text(site.title, modifier = Modifier.padding(top = 15.dp).width(200.dp))
+            Text("  ${site.likes_no}", modifier = Modifier.padding(top = 15.dp))
         }
     }
 }
@@ -330,8 +344,10 @@ fun HomeScreen()
             }
 
             //constant Welcome texts
-            item { Text(text = Constants.HOME_WELCOME_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING)) }
-            item { Text(text = Constants.HOME_WELCOME_DETAILS_TEXT, modifier = Modifier.padding(Dimensions.DEFAULT_PADDING)) }
+            item { Text(text = Constants.HOME_WELCOME_TEXT, modifier = Modifier.padding(top = 10.dp, start = 15.dp),
+                style = TextStyle(fontSize = 24.sp), fontWeight = FontWeight.Bold) }
+            item { Text(text = Constants.HOME_WELCOME_DETAILS_TEXT,
+                modifier = Modifier.padding(top = 5.dp, start = 15.dp, end = 15.dp), style = TextStyle(fontSize = 15.sp)) }
 
             //Recommended Experiences horizontal scroll view
             item { RecommendedExperiences(sitesViewModel) }
