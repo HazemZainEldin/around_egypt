@@ -39,6 +39,7 @@ class SiteViewModel: ViewModel()
     //for site likes
     private val _likedIds = MutableLiveData<Set<String>>(emptySet())
     val likedIds: LiveData<Set<String>> = _likedIds
+    
 
     //load most recent sites
     fun loadSites()
