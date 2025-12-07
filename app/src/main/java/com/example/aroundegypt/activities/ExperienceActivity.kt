@@ -1,5 +1,6 @@
 package com.example.aroundegypt.activities
 
+import android.app.Application
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -25,7 +28,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -33,6 +38,7 @@ import coil.compose.AsyncImage
 import com.example.aroundegypt.activities.ui.theme.AroundEgyptTheme
 import com.example.aroundegypt.classes.cityName
 import com.example.aroundegypt.viewmodels.SiteViewModel
+import com.example.aroundegypt.viewmodels.SiteViewModelFactory
 
 class ExperienceActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,7 +49,13 @@ class ExperienceActivity : ComponentActivity() {
         val id = intent.getStringExtra("siteId") ?: return
 
         setContent {
-            val siteViewModel: SiteViewModel = viewModel()
+//            val siteViewModel: SiteViewModel = viewModel()
+            val context = LocalContext.current
+//            val siteViewModel: SiteViewModel = viewModel(factory = SiteViewModelFactory(context))
+            val application = LocalContext.current.applicationContext as Application
+            val siteViewModel: SiteViewModel = viewModel(factory = SiteViewModelFactory(application))
+
+
             LaunchedEffect(Unit) { siteViewModel.loadExperience(id) }
 
             AroundEgyptTheme {
@@ -71,15 +83,19 @@ fun ExperienceScreen(siteViewModel: SiteViewModel)
         return
     }
 
-    Column()
+    Column(modifier = Modifier.padding(16.dp))
     {
         //load data from Site details
-        AsyncImage(model = site.cover_photo, contentDescription = null, modifier = Modifier.fillMaxWidth().height(250.dp))
+        AsyncImage(model = site.cover_photo, contentDescription = null,
+            contentScale = ContentScale.FillBounds,
+            modifier = Modifier.height(250.dp).width(300.dp).padding(top = 30.dp)
+                .clip(RoundedCornerShape(16.dp)))
 
         Row()
         {
-            Text(site.title, style = MaterialTheme.typography.headlineSmall)
-            Text("  ${site.likes_no}")
+            Text(site.title, style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.padding(top = 15.dp).width(200.dp))
+            Text("  ${site.likes_no}", modifier = Modifier.padding(top = 15.dp))
             //like button
             IconButton(
                 onClick = {
@@ -99,8 +115,8 @@ fun ExperienceScreen(siteViewModel: SiteViewModel)
                 )
             }
         }
-        Text("City: ${site.cityName()}", Modifier.padding(top = 8.dp))
+        Text(" ${site.cityName()}", Modifier.padding(top = 8.dp))
 
-        Text(text = site.description, Modifier.padding(top = 16.dp))
+        site.description?.let { Text(text = it, Modifier.padding(top = 16.dp)) }
     }
 }
