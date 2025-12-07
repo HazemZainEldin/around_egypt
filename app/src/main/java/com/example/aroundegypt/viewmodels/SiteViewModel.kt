@@ -1,5 +1,6 @@
 package com.example.aroundegypt.viewmodels
 
+import android.app.Application
 import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -9,11 +10,12 @@ import com.example.aroundegypt.classes.Site
 import com.example.aroundegypt.operations.RepositoryOperations
 import kotlinx.coroutines.launch
 import android.util.Log
+import androidx.lifecycle.AndroidViewModel
 import com.example.aroundegypt.operations.LikesStorage
 
-class SiteViewModel(private val context: Context): ViewModel()
+class SiteViewModel(application: Application) : AndroidViewModel(application)
 {
-    private val repository = RepositoryOperations(context)
+    private val repository = RepositoryOperations(application.applicationContext)
 
     //most recent sites
     private val _sites = MutableLiveData<List<Site>>()

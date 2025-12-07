@@ -1,5 +1,6 @@
 package com.example.aroundegypt.activities
 
+import android.app.Application
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -46,7 +47,11 @@ class ExperienceActivity : ComponentActivity() {
         setContent {
 //            val siteViewModel: SiteViewModel = viewModel()
             val context = LocalContext.current
-            val siteViewModel: SiteViewModel = viewModel(factory = SiteViewModelFactory(context))
+//            val siteViewModel: SiteViewModel = viewModel(factory = SiteViewModelFactory(context))
+            val application = LocalContext.current.applicationContext as Application
+            val siteViewModel: SiteViewModel = viewModel(factory = SiteViewModelFactory(application))
+
+
             LaunchedEffect(Unit) { siteViewModel.loadExperience(id) }
 
             AroundEgyptTheme {

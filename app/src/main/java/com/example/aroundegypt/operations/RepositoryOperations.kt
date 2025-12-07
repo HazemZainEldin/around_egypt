@@ -1,6 +1,7 @@
 package com.example.aroundegypt.operations
 
 import android.content.Context
+import android.util.Log
 import com.example.aroundegypt.data.local.AppDatabase
 import com.example.aroundegypt.classes.City
 import com.example.aroundegypt.classes.Site
@@ -47,6 +48,7 @@ class RepositoryOperations (context: Context)
 
             apiList
         } catch (e: Exception) {
+            Log.e("offffffffffffffline", "offffofffff", e)
             // Offline → convert cache → API model
             cacheDao.getRecommended().map {
                 Site(
@@ -55,7 +57,7 @@ class RepositoryOperations (context: Context)
                     cover_photo = it.cover_photo,
                     detailed_description = it.detailed_description,
                     description = it.description,
-                    city = it.city as City?,
+//                    city = it.city as City?,
                     views_no = it.views_no,
                     likes_no = it.likes_no
                 )

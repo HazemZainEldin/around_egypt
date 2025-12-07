@@ -1,5 +1,6 @@
 package com.example.aroundegypt.activities
 
+import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -40,6 +41,7 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.ViewModelProvider
 import com.example.aroundegypt.classes.Site
 import com.example.aroundegypt.viewmodels.SiteViewModelFactory
 
@@ -271,7 +273,9 @@ fun SearchResult(site: Site, context: Context)
 fun HomeScreen()
 {
     val context = LocalContext.current
-    val sitesViewModel: SiteViewModel = viewModel(factory = SiteViewModelFactory(context))
+//    val sitesViewModel: SiteViewModel = viewModel(factory = SiteViewModelFactory(context))
+    val application = LocalContext.current.applicationContext as Application
+    val sitesViewModel: SiteViewModel = viewModel(factory = SiteViewModelFactory(application))
 
     LaunchedEffect(Unit)
     {
